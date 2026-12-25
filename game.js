@@ -109,12 +109,15 @@ const ACC_PIT = PH.accG(40) * PH.G_U, BRAKE_PIT = PH.brkG(60) * PH.G_U;   // acc
 //     (Mercedes F1 / formula1-dictionary.net), cambio a 8 marce (regolamento FIA), 8ª ≈ 288-319 km/h a 10.500 giri (2026) ---
 // Impostazioni → Game physics: 0..150 % (100 = valore di sempre). Tutte salvate in apex.fx.* (la vecchia scelta apex.shake=0 diventa kerb 0 %)
 const pctSet = (k, d, mx) => { const v = store(k), n = v == null ? NaN : +v; return isFinite(n) ? Math.max(0, Math.min(mx, n)) : d; };
-// IMPOSTAZIONI → CONTROLS: risposta dello sterzo a slider/stick. PROGRESSIVE (default) = curva esponenziale come il volante di una F1: poco movimento = ruote quasi dritte,
-// tutto a fondo = sterzo massimo. LINEAR = la risposta di prima (posizione del dito = angolo). Il vigore della curva è un cursore 0–100 (default 60 → k = 3,0).
+// IMPOSTAZIONI → CONTROLS: risposta dello sterzo a slider/stick. PROGRESSIVE (default) = curva progressiva: poco movimento = ruote quasi dritte,
+// tutto a fondo = sterzo massimo. LINEAR = la risposta di prima (posizione del dito = angolo). Il vigore della curva è un cursore 0–100 (default 60 = valori di tuning.js).
 const CTL = { prog: store('ctl.type') !== 'lin', str: pctSet('ctl.str', 60, 100) };
-const ctlK = () => 0.3 + 0.045 * CTL.str;
-const steerCurve = u => { if (!CTL.prog || !u) return u; const k = ctlK(), a = Math.min(1, Math.abs(u)); return Math.sign(u) * (Math.exp(k * a) - 1) / (Math.exp(k) - 1); };
-const steerCurveInv = y => { if (!CTL.prog || !y) return y; const k = ctlK(), a = Math.min(1, Math.abs(y)); return Math.sign(y) * Math.log(1 + a * (Math.exp(k) - 1)) / k; };
+const TUNE = window.APEX_TUNING, TST = TUNE.steering;                      // tutti i valori regolabili: tuning.js
+// x = corsa oltre la zona morta. sterzata = centro·x + (1 − centro)·x^esponente. L'esponente cresce e la risposta al centro cala con la velocità: in rettilineo il centro è duro,
+// nelle curve lente meno. La piccola parte diretta serve: senza, le correzioni minime sparirebbero e si finirebbe per zigzagare. A fondo corsa si ha sempre tutto lo sterzo
+const steerF = (x, v) => { if (!CTL.prog) return x; const k = clamp((v - TST.kmhSlow) / (TST.kmhFast - TST.kmhSlow), 0, 1), s = CTL.str / 60, m = 1 + (TST.centreSlow + (TST.centreFast - TST.centreSlow) * k - 1) * Math.min(1, s); return m * x + (1 - m) * Math.pow(x, 1 + (TST.powSlow + (TST.powFast - TST.powSlow) * k - 1) * s); };
+const steerCurve = (u, v) => { const a = Math.abs(u); return a <= TST.deadZone ? 0 : Math.sign(u) * steerF(Math.min(1, (a - TST.deadZone) / (1 - TST.deadZone)), v || 0); };
+const steerCurveInv = (y, v) => { const t = Math.min(1, Math.abs(y)); if (t < 1e-4) return 0; let lo = 0, hi = 1; for (let i = 0; i < 14; i++) { const q = (lo + hi) / 2; if (steerF(q, v || 0) < t) lo = q; else hi = q; } return Math.sign(y) * (TST.deadZone + (1 - TST.deadZone) * hi); };
 const FXS = { on: store('fx.on') !== '0', cam: pctSet('fx.cam', 100, 150), kerb: pctSet('fx.kerb', store('shake') === '0' ? 0 : 100, 150), hit: pctSet('fx.hit', 100, 150), temp: pctSet('fx.temp', 100, 100) };
 const KMH = 0.58;                           // 1 unità/s del gioco = 0,58 km/h: le auto più veloci toccano 320-340 km/h come una F1 vera
 const G_U = 9.81 * 3.6 / KMH;               // 1 g espresso in unità/s²
@@ -795,12 +798,12 @@ function stepCar(c, dt, active) {
   const md = c.mod, su = c.su || SU_ID;                                        // peso, batteria/Overtake, modalità motore, freni, ala (sys.js) · setup (setup.js)
   const vmEff = c.vmax * SURF_V[c.surf] * (B ? blowCap(B) : 1) * (c.pwr != null ? c.pwr : 1) * md.vmax * (dm ? dm.vmax : 1);
   // aderenza delle gomme (tyres.js): anteriori = sterzo e frenata, posteriori = trazione e stabilità
-  const gF = c.gripF * md.gF, gR = c.gripR, gM = c.grip, kv = clamp(Math.abs(vf) / VMAX, 0, 1), hM = c.hMul * md.lat * PH.aeroLat(su.dfK, Math.abs(vf) * KMH);   // il carico aerodinamico del setup sposta la parte aerodinamica dell'aderenza laterale
+  const gF = c.gripF * md.gF, gR = c.gripR, gM = c.grip, kv = clamp(Math.abs(vf) / VMAX, 0, 1), hM = c.hMul * md.lat * PH.aeroLat(dfAir(c, su.dfK), Math.abs(vf) * KMH);   // il carico aerodinamico del setup sposta la parte aerodinamica dell'aderenza laterale
   const kv2 = kv * kv, balS = su.bal + (su.balH - su.bal) * clamp(kv * 1.5, 0, 1);      // sottosterzo (−) / sovrasterzo (+) del setup, più forte ad alta velocità
   const xOn = su.xDrag !== 0 && active && inp.throttle > 0.9 && inp.brake < 0.05 && Math.abs(c.steerEff) < 0.12 && kv > 0.3, dragK = su.drag * (xOn ? 1 - su.xDrag : 1);   // ali aperte (X-mode) sul rettilineo
   c.spin = (active && inp.throttle > 0.5 && inp.brake < 0.05) ? clamp(1 - kv / 0.45, 0, 1) * inp.throttle * (0.3 + 0.7 * Math.abs(c.steerEff)) * clamp(1.6 - gR, 0.6, 1.5) * su.spin : 0;   // pattinamento in accelerazione
   const vK = Math.abs(vf) * KMH, xN = vK * (VMAX / Math.max(vmEff, 5));          // velocità in km/h, e riportata all'auto "di riferimento" (stessa curva con più o meno punta)
-  const drag0 = AERO * vf * vf, drag = drag0 * dragK;                           // resistenza dell'aria (u/s²): col quadrato della velocità; drag0 è quella dell'auto di riferimento (già dentro le tabelle), drag include il setup aerodinamico
+  const drag0 = AERO * vf * vf, drag = drag0 * dragK * (1 - (c.slipCut || 0));                           // resistenza dell'aria (u/s²): col quadrato della velocità; drag0 è quella dell'auto di riferimento (già dentro le tabelle), drag include il setup aerodinamico
   if (active) {
     if (inp.throttle > 0 && inp.brake < 0.05) {
       // curva NETTA (aria compresa) da phys.js: la spinta è curva netta + resistenza di riferimento, così a gas pieno con l'aerodinamica di riferimento l'accelerazione è esattamente quella in tabella (ali più cariche = più resistenza = meno punta)
@@ -810,7 +813,7 @@ function stepCar(c, dt, active) {
     if (inp.brake > 0) {
       if (vf > 8) {
         const v0 = vf, bo = Math.max(0, PH.brkG(vK) * PH.G_U - drag0);          // frenata TOTALE in tabella (freni + aria + freno motore): ai freni resta il resto
-        vf = Math.max(0, vf - bo * md.brk * inp.brake * dt * (0.55 * gF + 0.45 * gR) * PH.brkAero(su.dfB, vK) * (c.lockT > 0 ? 0.55 : 1)); c.bq = 0.5 * (v0 * v0 - vf * vf) / (VMAX * VMAX);
+        vf = Math.max(0, vf - bo * md.brk * inp.brake * dt * (0.55 * gF + 0.45 * gR) * PH.brkAero(dfAir(c, su.dfB), vK) * (c.lockT > 0 ? 0.55 : 1)); c.bq = 0.5 * (v0 * v0 - vf * vf) / (VMAX * VMAX);
       }
       else vf = Math.max(-110, vf - 260 * inp.brake * dt);
     }
@@ -1147,18 +1150,18 @@ function aiDrive(c, dt) {
     rubber = clamp(1 + gap / (dc.rk || 25000), dc.rub[0], dc.rub[1]);
   }
   const kf = dc.f1 ? f1k() : 1;                                                 // F1 PILOTS: passo tarato sul record del circuito
-  const md = c.mod, su = c.su || SU_ID, vcap = Math.min(c.vmax * md.vmax * ai.skill * rubber * kf * Math.pow(c.grip || 1, 0.6), VMAX * dc.cap * kf);
+  const md = c.mod, su = c.su || SU_ID, vcap = Math.min(c.vmax * md.vmax * ai.skill * rubber * kf * Math.pow(c.grip || 1, 0.6), VMAX * dc.cap * kf) * Math.pow(1 - (c.slipCut || 0), -1 / 3);      // in scia la velocità di punta sale con la radice cubica della resistenza tolta
   // aderenza che l'IA si concede: la stessa dell'auto (angolo di sterzo massimo × gomme anteriori) con un margine, più la sua "abilità" (aLat/825)
   const gFa = Math.max(0.3, c.gripF * md.gF), gRa = Math.max(0.3, c.gripR);
   const rg = dc.rg ? 1 + (rubber - 1) * dc.rg : 1;                              // BRO?: mentre rincorre concede più aderenza anche in curva e in frenata
   const fA = (ai.aLat / 825) * AI_LAT * dc.lat * rg * kf * kf * c.hMul * md.lat * Math.pow(gFa, 0.9) * Math.min(1, md.gF + 0.1);
-  const bm = (ai.aBrake / 800) * AI_BRK * dc.brk * rg * kf * md.brk * (0.55 * gFa + 0.45 * gRa), dB = su.dfB;
+  const bm = (ai.aBrake / 800) * AI_BRK * dc.brk * rg * kf * md.brk * (0.55 * gFa + 0.45 * gRa), dB = dfAir(c, su.dfB), dK = dfAir(c, su.dfK);
   // curve davanti (tabella aderenza ↔ velocità) e frenata progressiva: si va all'indietro dal fondo del tratto visibile, così ogni curva limita la velocità ben prima
   let allowed = 1e9;
   for (let j = AI_LOOK; j >= 0; j -= 2) {
     const k = (i + j) % N, o = KAP[k] > 0 ? -ai.lane : ai.lane;                 // o > 0: la traiettoria è all'esterno della curva (raggio più grande)
     const kap = KAPm[k] / clamp(1 + KAPm[k] * o, 0.35, 3);
-    let a = Math.min(vcap, su.dfK ? PH.vCornerA(kap, fA, su.dfK) : PH.vCornerF(kap, fA));
+    let a = Math.min(vcap, dK ? PH.vCornerA(kap, fA, dK) : PH.vCornerF(kap, fA));
     if (allowed < 1e8) a = Math.min(a, PH.vBack(allowed, 2 * DS, bm, dB));
     allowed = a;
   }
@@ -1360,6 +1363,28 @@ function updateDirty() {
       if (gap > 20 && gap < D && Math.abs(o.lat - c.lat) < 55) best = Math.max(best, 1 - gap / D);
     }
     c.dirty = best;
+  }
+}
+
+// SCIA e ARIA SPORCA (valori e fonti in tuning.js), per tutte le auto allo stesso modo.
+//  c.slipCut = quota di resistenza dell'aria tolta (stepCar: meno drag, nessuna spinta) · c.dfCut = quota di carico aerodinamico persa (meno aderenza in curva e in frenata)
+// Conta solo la scia più forte tra quelle delle auto davanti. Distanza dal muso alla coda in metri; una scia di un'auto più lenta vale in proporzione.
+const dfAir = (c, k) => (c.dfCut ? (1 + (k || 0)) * (1 - c.dfCut) - 1 : k);
+function updateSlip(dt) {
+  const q = TUNE.slipstream, D = TUNE.dirtyAir, N = TR.N, M = PH.M_PER_U, far = q.dragCut[q.dragCut.length - 1][0], e = 1 - Math.exp(-dt / q.smooth), wide = CAR_W * M;
+  for (const c of G.cars) {
+    let a = 0, b = 0;
+    if (!c.pit && !c.retired && c.surf < 3 && c.speed > 30) for (const o of G.cars) {
+      if (o === c || o.pit || o.retired || o.towed || !(o.speed > 30)) continue;
+      let gap = ((o.idx - c.idx) % N + N) % N * DS; if (gap <= 0 || gap * M > far + 8) continue;
+      if (gap < 40 / M) { const dx = o.x - c.x, dy = o.y - c.y; gap = Math.sqrt(Math.max(0, dx * dx + dy * dy - (o.lat - c.lat) * (o.lat - c.lat))); }          // da vicino: distanza vera, non a passi di pista
+      const d = (gap - CAR_L) * M; if (d < -0.5 || d > far) continue;
+      const side = Math.abs(o.lat - c.lat) * M / (wide * Math.cbrt(Math.max(1, d / q.widenFrom))), v = Math.min(1, o.speed / c.speed);
+      a = Math.max(a, PH.lut(q.dragCut, d) * PH.lut(q.dragSide, side) * v);
+      b = Math.max(b, PH.lut(D.downforceCut, d) * PH.lut(D.side, side) * v);
+    }
+    c.slipCut = (c.slipCut || 0) + (a - (c.slipCut || 0)) * e; c.dfCut = (c.dfCut || 0) + (b - (c.dfCut || 0)) * e;
+    if (c.slipCut < 1e-4) c.slipCut = 0; if (c.dfCut < 1e-4) c.dfCut = 0;
   }
 }
 
@@ -1625,18 +1650,19 @@ function tyreAlerts(dt) {
 /* ------------------------------ input --------------------------------- */
 const KEYS = {};
 const TOUCH = { gas: false, brake: false };
-let touchSA = null;                                  // slider di sterzo touch: −1…+1 (posizione del dito sulla barra) mentre il dito è sopra, altrimenti null
+let touchSA = null;                                  // slider di sterzo touch: −1…+1 (posizione vera del dito) mentre il dito è sopra, altrimenti null
 let touchMode = matchMedia('(pointer: coarse)').matches;
 function pollInput() {
   const L = KEYS.ArrowLeft || KEYS.KeyA, Rr = KEYS.ArrowRight || KEYS.KeyD;
   const U = KEYS.ArrowUp || KEYS.KeyW || TOUCH.gas || (touchMode && G.autoGas), D = KEYS.ArrowDown || KEYS.KeyS || KEYS.Space || TOUCH.brake;
   let steer = (Rr ? 1 : 0) - (L ? 1 : 0), thr = U ? 1 : 0, brk = D ? 1 : 0, hold = !!(L || Rr);
-  if (touchSA != null) { steer = touchSA; hold = true; }                              // slider: la manopola insegue il dito
+  const vk = (G.player.speed || 0) * KMH;
+  if (touchSA != null) { steer = steerCurve(touchSA, vk); hold = true; }              // slider: la resistenza agisce sulla sterzata, non sulla manopola
   // gamepad: lo stick muove la manopola dello slider
   try {
     const gp = (navigator.getGamepads && navigator.getGamepads() || [])[0];
     if (gp) {
-      const ax = gp.axes[0] || 0; if (Math.abs(ax) > 0.12) { steer = steerCurve(clamp(Math.sign(ax) * (Math.abs(ax) - 0.12) / 0.8, -1, 1)); hold = true; }
+      const ax = gp.axes[0] || 0; if (Math.abs(ax) > 0.12) { steer = steerCurve(clamp(Math.sign(ax) * (Math.abs(ax) - 0.12) / 0.8, -1, 1), vk); hold = true; }
       const rt = gp.buttons[7] ? gp.buttons[7].value : 0, lt = gp.buttons[6] ? gp.buttons[6].value : 0;
       if (gp.buttons[0] && gp.buttons[0].pressed) thr = 1;
       if (rt > 0.05) thr = rt; if (lt > 0.05) brk = lt;
@@ -1687,40 +1713,60 @@ addEventListener('keydown', e => {
   if (G.state === 'gameover' && G.cine && G.cine.ready) { if (e.code === 'Enter') { e.preventDefault(); show('goBtns', false); again(); } else if (e.code === 'Escape') { e.preventDefault(); show('goBtns', false); toMenu(); } }
 });
 addEventListener('keyup', e => { KEYS[e.code] = false; });
-addEventListener('blur', () => { touchSA = null; for (const k in KEYS) KEYS[k] = false; for (const k in TOUCH) TOUCH[k] = false; document.querySelectorAll('.touch button.down').forEach(b => b.classList.remove('down')); try { SL.sid = null; } catch (_) {} });
+addEventListener('blur', () => { touchSA = null; for (const k in KEYS) KEYS[k] = false; touchRelease(); });
 
-document.querySelectorAll('.touch button[data-k]').forEach(b => {
-  const k = b.dataset.k;
-  const down = e => { e.preventDefault(); setTouchMode(true); TOUCH[k] = true; b.classList.add('down'); try { b.setPointerCapture(e.pointerId); } catch (_) {} Snd.resume(); };
-  const up = e => { e.preventDefault(); TOUCH[k] = false; b.classList.remove('down'); };
-  b.addEventListener('pointerdown', down);
-  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
-  b.addEventListener('contextmenu', e => e.preventDefault());
-});
+// PEDALI: i pulsanti e le due zone invisibili attorno (tuning.js) danno lo stesso comando. Ogni dito ricorda il suo pedale; se scivola oltre il confine cambia pedale senza sollevarsi
+const Z = { box: $('zones'), steer: $('zSteer'), brake: $('zBrake'), gas: $('zGas'), split: 1e9, key: '' };
+const PED = { ids: new Map(), btn: {} };
+document.querySelectorAll('.touch button[data-k]').forEach(b => { PED.btn[b.dataset.k] = b; });
+function pedSync() { for (const k of ['gas', 'brake']) { const on = [...PED.ids.values()].includes(k); TOUCH[k] = on; PED.btn[k].classList.toggle('down', on); } }
+const pedAt = x => (G.autoGas || x < Z.split ? 'brake' : 'gas');
+function pedBind(el) {
+  el.addEventListener('pointerdown', e => { e.preventDefault(); setTouchMode(true); layoutZones(); PED.ids.set(e.pointerId, pedAt(e.clientX)); try { el.setPointerCapture(e.pointerId); } catch (_) {} pedSync(); Snd.resume(); });
+  el.addEventListener('pointermove', e => { const k = PED.ids.get(e.pointerId); if (!k) return; e.preventDefault(); const n = pedAt(e.clientX); if (n !== k) { PED.ids.set(e.pointerId, n); pedSync(); } });
+  const up = e => { if (PED.ids.delete(e.pointerId)) pedSync(); };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+[PED.btn.gas, PED.btn.brake, Z.gas, Z.brake].forEach(pedBind);
 
-// SLIDER DI STERZO (touch): barra orizzontale con la manopola al centro. Il dito dà il comando (centro = ruote dritte, bordo = angolo massimo di quella velocità);
-// la manopola disegnata è lo stato vero dello sterzo dell'auto (c.steer): segue il dito in 0,3 s da un lato all'altro e, lasciata libera, torna al centro da sola.
+// SLIDER DI STERZO (touch): barra orizzontale con la manopola al centro. Il dito dà il comando (centro = ruote dritte, bordo = angolo massimo di quella velocità) da qualunque punto
+// della zona invisibile di sinistra. La manopola sta sempre sotto il dito; lasciata libera torna al centro insieme allo sterzo dell'auto.
 const SL = { pad: $('steerPad'), el: $('steerSlider'), knob: $('slKnob'), sid: null };
 {
-  const upd = e => {
-    const r = SL.el.getBoundingClientRect(), kr = SL.knob.offsetWidth / 2, half = Math.max(1, r.width / 2 - kr), cx = r.left + r.width / 2;
-    const u = clamp((e.clientX - cx) / half, -1, 1), a = Math.abs(u), DZ = 0.03;
-    touchSA = a < DZ ? 0 : steerCurve(Math.sign(u) * (a - DZ) / (1 - DZ));
-  };
+  const upd = e => { const r = SL.el.getBoundingClientRect(), half = Math.max(1, r.width / 2 - SL.knob.offsetWidth / 2); touchSA = clamp((e.clientX - r.left - r.width / 2) / half, -1, 1); };
   const end = e => { if (e && e.pointerId !== SL.sid) return; SL.sid = null; touchSA = null; SL.pad.classList.remove('on'); };
-  SL.pad.addEventListener('pointerdown', e => {
-    if (SL.sid !== null) return;
-    e.preventDefault(); setTouchMode(true); SL.sid = e.pointerId; try { SL.pad.setPointerCapture(SL.sid); } catch (_) {}
-    SL.pad.classList.add('on'); Snd.resume(); upd(e);
-  });
-  SL.pad.addEventListener('pointermove', e => { if (e.pointerId === SL.sid) { e.preventDefault(); upd(e); } });
-  SL.pad.addEventListener('pointerup', end); SL.pad.addEventListener('pointercancel', end); SL.pad.addEventListener('lostpointercapture', end);
-  SL.pad.addEventListener('contextmenu', e => e.preventDefault());
+  for (const el of [SL.pad, Z.steer]) {
+    el.addEventListener('pointerdown', e => {
+      if (SL.sid !== null) return;
+      e.preventDefault(); setTouchMode(true); SL.sid = e.pointerId; try { el.setPointerCapture(SL.sid); } catch (_) {}
+      SL.pad.classList.add('on'); Snd.resume(); upd(e);
+    });
+    el.addEventListener('pointermove', e => { if (e.pointerId === SL.sid) { e.preventDefault(); upd(e); } });
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+    el.addEventListener('contextmenu', e => e.preventDefault());
+  }
+}
+function touchRelease() { SL.sid = null; touchSA = null; SL.pad.classList.remove('on'); PED.ids.clear(); pedSync(); }
+// misure delle zone: frazioni dello screenshot, corrette perché contengano sempre il loro pulsante e non tocchino TS, BOX e mappa
+function layoutZones() {
+  if (Z.box.classList.contains('hidden')) return;
+  const q = TUNE.touch, vw = innerWidth, vh = innerHeight, port = vh > vw, R = el => { const r = el && !el.classList.contains('hidden') ? el.getBoundingClientRect() : null; return r && r.width ? r : null; };
+  const sl = SL.el.getBoundingClientRect(), b = PED.btn.brake.getBoundingClientRect(), g = R(PED.btn.gas), ts = R($('tsBtn')), ct = R($('ctl')), mp = R($('mapBtn')), padT = Math.min(sl.top, b.top, g ? g.top : 1e9) - 4;
+  let sr = Math.max(vw * q.steerRight, sl.right + 4), bl = Math.min(vw * q.brakeLeft, b.left - 4);
+  if (ct && ct.bottom > (port ? padT : 0)) sr = Math.min(sr, ct.left - q.gap);
+  if (ts && ts.bottom > padT) bl = Math.min(b.left, Math.max(bl, ts.right + q.gap));
+  if (sr > bl) sr = bl = (sl.right + b.left) / 2;
+  const low = mp && mp.right > bl ? mp.bottom + q.gap : 0, top = (f, r) => Math.min(r.top - 4, Math.max(low, port ? padT : vh * f));
+  const sp = g ? (b.right + g.left) / 2 : vw, k = [vw, vh, sr, bl, sp, low, padT].map(Math.round).join();
+  if (k === Z.key) return; Z.key = k; Z.split = sp;
+  const put = (el, l, t, r) => { el.style.cssText = r > l ? 'left:' + l + 'px;top:' + t + 'px;width:' + (r - l) + 'px;height:' + (vh - t) + 'px' : 'display:none'; };
+  put(Z.steer, 0, port ? padT : 0, sr); put(Z.brake, bl, top(q.brakeTop, b), sp); put(Z.gas, sp, g ? top(q.gasTop, g) : 0, g ? vw : sp);
 }
 let slLast = 9;
 function drawSlider() {                                   // chiamata a ogni fotogramma: la manopola mostra lo sterzo vero dell'auto (anche con tastiera o joypad)
   const P = G.player; if (!P || !touchMode) return;
-  const st = clamp(steerCurveInv(clamp(P.steer || 0, -1, 1)), -1, 1);
+  const st = touchSA != null ? touchSA : clamp(steerCurveInv(clamp(P.steer || 0, -1, 1), (P.speed || 0) * KMH), -1, 1);       // col dito sopra, la manopola è esattamente sotto il dito
   if (Math.abs(st - slLast) < 0.002) return; slLast = st;
   const r = SL.el.clientWidth, kr = SL.knob.offsetWidth / 2, half = Math.max(0, r / 2 - kr);
   SL.knob.style.transform = 'translateX(' + (st * half).toFixed(1) + 'px)';
@@ -1888,7 +1934,7 @@ syncRadioSeg();
 // sterzo: cursore 1..10 (1 = molto morbido, 10 = reattivo); sincronizzato tra menu e pausa
 function updateTouchUI() {
   const show = touchMode && (G.state === 'racing' || G.state === 'countdown' || G.state === 'finishing' || (G.state === 'quali' && !!Q.S && (Q.S.phase === 'run' || Q.S.phase === 'done')));
-  $('touch').classList.toggle('hidden', !show);
+  $('touch').classList.toggle('hidden', !show); Z.box.classList.toggle('hidden', !show); if (show) layoutZones(); else touchRelease();
   $('touch').classList.toggle('autogas', G.autoGas);
   document.body.classList.toggle('manualgas', !G.autoGas);
 }
@@ -2761,7 +2807,7 @@ function qEnd() {              // fine qualifiche: griglia dai tempi e via alla 
 
 /* ---- schermata della sessione (DOM) ---- */
 const qCmpHint = (cmp, S) => {            // stima del ritardo rispetto alla morbida con lo stesso modello usato dalla strategia (kLap 0,60 · esp. 1,15)
-  const ref = S.ref ? S.ref.t : TR.len / 470, g = k => 1 - Tyres.baseGrip(k), d = ref * 0.60 * (Math.pow(g(cmp), 1.15) - Math.pow(g('S'), 1.15));
+  const ref = S.ref ? S.ref.t : TR.len / 470, g = k => 1 - Tyres.baseGrip(k), d = ref * 0.45 * (g(cmp) - g('S'));
   return d < 0.03 ? L2('più veloce', 'fastest') : '~ +' + qn(d, 1) + ' s';
 };
 function qShow() {
@@ -3608,7 +3654,7 @@ function update(dt) {
   if (G.state === 'menu') G.raceT += dt;
   if (G.state === 'racing' && window.Strat) stx();
 
-  G.dirtyT = (G.dirtyT || 0) + dt; if (G.dirtyT >= 1 / 30) { G.dirtyT = 0; if (G.state === 'racing') updateDirty(); }
+  G.dirtyT = (G.dirtyT || 0) + dt; if (G.dirtyT >= 1 / 30) { G.dirtyT = 0; if (G.state === 'racing') { updateDirty(); updateSlip(1 / 30); } }
   rcTick(dt); sysPlayerTick(dt);
   for (const c of G.cars) {
     if (c.retired) { c.input.steer = 0; c.input.throttle = 0; c.input.brake = 1; }     // ritirata: comandi disattivati per sempre
@@ -4333,7 +4379,7 @@ function measurePads() {                                                // ingom
   const el = $('touch'); HB.padT = 0; HB.padL = 0; HB.padR = 0;
   if (touchMode && !el.classList.contains('hidden')) {
     const pr = el.querySelector('.pad.right').getBoundingClientRect(), pl = el.querySelector('.pad.left').getBoundingClientRect();
-    HB.padT = Math.min(pr.top, pl.top); HB.padL = pl.right; HB.padR = pr.left;
+    HB.padT = Math.min(pr.top, pl.top); HB.padL = pl.right; HB.padR = pr.left; layoutZones();
   }
 }
 function hudLayout(u, P) {

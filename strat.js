@@ -13,7 +13,7 @@ const med = a => { if (!a.length) return null; const b = a.slice().sort((x, y) =
 
 const CFG = window.APEX_STRAT = {
   S: 32,                 // settori di cronometraggio per giro
-  kLap: 0.60, kExp: 1.15, // perdita di giro = kLap × (1 − aderenza)^kExp × tempo sul giro (misurato in gioco con gomme forzate: errore < 0,05 s)
+  kLap: 0.45, kExp: 1, // perdita di giro = kLap × (1 − aderenza)^kExp × tempo sul giro (misurato in gioco con gomme forzate: errore < 0,05 s)
   lossFrac: 0.345,       // prima della prima sosta vera: perdita stimata = frazione del giro (misurata sulle piste di gioco: 0,33-0,37)
   scKeep: 0.5, vscKeep: 0.68,   // sotto SC/VSC il gruppo è lento: della perdita di una sosta resta solo questa parte
   stopWear: 75,          // % di usura media a cui si stima che un rivale si fermi

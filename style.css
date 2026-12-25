@@ -45,9 +45,11 @@ body:not(.is-touch) .touchonly{display:none}
 :root{--glass:rgba(8,14,20,.66);--glassB:rgba(255,255,255,.14);--glassTx:#e8f1f6}
 
 /* controlli touch: vetro scuro con bordo grigio, come i pannelli dell'HUD; icone chiare e leggibili */
+.zones i{position:fixed;z-index:7;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 .touch{--k:1;position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;
   padding:0 calc(14px + var(--safe-r)) calc(14px + var(--safe-b)) calc(14px + var(--safe-l));pointer-events:none;z-index:10}
 .touch .pad{display:flex;gap:calc(12px*var(--k));pointer-events:auto;align-items:flex-end}
+.touch .pad.right{pointer-events:none}.touch .pad.right button{pointer-events:auto}      /* lo spazio tra i pedali lo prendono le zone invisibili */
 .touch button{position:relative;border:0;background:none;padding:0;margin:0;touch-action:none;cursor:pointer;font-family:var(--font);color:var(--glassTx)}
 .touch .pedal{width:calc(72px*var(--k));height:calc(118px*var(--k));border-radius:calc(16px*var(--k));display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(9px*var(--k));
   background:var(--glass);border:1px solid var(--glassB);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);transition:transform .06s,background .06s,border-color .06s}
@@ -473,9 +475,7 @@ table.tl td.up{color:#59e0a1}table.tl td.dn{color:#ff7b7b}table.tl td.best{color
 
 /* sterzo touch: SLIDER orizzontale (barra grigia con manopola scura al centro). Tutta la zona è sensibile; la manopola disegnata è lo sterzo vero dell'auto */
 .touch .pad.left{position:relative;touch-action:none;width:calc(236px*var(--k));height:calc(88px*var(--k));align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
-/* zona di presa invisibile attorno allo slider di sterzo: un'altezza di slider (50) sopra e una sotto, più un po' di margine ai lati.
-   Il dito che parte poco sopra o poco sotto la barra viene preso lo stesso e da lì segue solo l'orizzontale (pointer capture): niente più sterzate perse */
-.touch .pad.left::before{content:'';position:absolute;left:calc(-28px*var(--k));right:calc(-28px*var(--k));top:calc(-31px*var(--k));bottom:calc(-31px*var(--k))}
+.touch .pad.left{pointer-events:none}      /* il tocco lo prende la zona invisibile #zSteer (misure in tuning.js) */
 .touch .sl{position:relative;width:calc(212px*var(--k));height:calc(50px*var(--k));pointer-events:none}
 .touch .sl-bar{position:absolute;left:0;right:0;top:50%;height:calc(22px*var(--k));margin-top:calc(-11px*var(--k));border-radius:calc(11px*var(--k));
   background:linear-gradient(180deg,rgba(200,206,216,.62),rgba(138,145,158,.5));border:calc(2px*var(--k)) solid var(--glassB);box-shadow:inset 0 2px 5px rgba(0,0,0,.28)}

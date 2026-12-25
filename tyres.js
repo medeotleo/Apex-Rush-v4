@@ -26,6 +26,7 @@
 'use strict';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
+const TU = window.APEX_TUNING.tyres;               // valori regolabili: tuning.js
 const CFG = window.APEX_TYRES = {
 
   /* ------------------------------ scala di gioco ------------------------------ */
@@ -37,7 +38,7 @@ const CFG = window.APEX_TYRES = {
                            //        quindi con la vita "da scheda" a scala 1 l'IA farebbe 2-7 soste. Con 1,6 i pit stop tornano F1-credibili (1-2 soste a Melbourne, Spa, Monaco; 2-3 a Madrid;
                            //        4 sul più severo, Barcellona). Mezza gara = metà di questo valore (stessa strategia in scala); 5 giri = nessuna usura.
   lifeEff: 0.8,            // [GAME] la gomma PIÙ consumata delle quattro (quella che decide la sosta) dura ~80 % della media: si usa per consigli e stime
-  feel: 2.8,               // [GAME] amplificazione ms/giro -> aderenza, così la perdita si SENTE alla guida
+  feel: TU.feel,               // [GAME] amplificazione ms/giro -> aderenza, così la perdita si SENTE alla guida
   trackTemp: 35,           // [GAME] °C dell'asfalto di riferimento (usato se la pista non ha una severità nota)
   trackTempBySev: { bassa: 32, media: 36, alta: 40 },   // [PIR] le piste "severe" sono quelle calde/abrasive (Barcellona 2026 ha toccato 52 °C)
   blanketTemp: 70,         // [FIA] coperte termiche: massimo ~70 °C per le slick
@@ -51,11 +52,11 @@ const CFG = window.APEX_TYRES = {
   // deg    = ms persi per ogni giro di età;  life = vita utile in giri (per severità della pista)  [PDF]
   compounds: {
     S: { key: 'S', name: 'SOFT',   nameIt: 'MORBIDA', color: '#ee2a35', text: '#fff', pirelli: 'C4', window: [90, 120],  deltaMs: 0,
-         deg: { bassa: 60, media: 120, alta: 280 },  life: { bassa: 22, media: 18, alta: 12 } },
+         deg: TU.deg.S,  life: { bassa: 22, media: 18, alta: 12 } },
     M: { key: 'M', name: 'MEDIUM', nameIt: 'MEDIA',   color: '#ffd23f', text: '#222', pirelli: 'C3', window: [105, 135], deltaMs: 400,
-         deg: { bassa: 40, media: 80, alta: 250 },   life: { bassa: 32, media: 28, alta: 20 } },
+         deg: TU.deg.M,   life: { bassa: 32, media: 28, alta: 20 } },
     H: { key: 'H', name: 'HARD',   nameIt: 'DURA',    color: '#f4f4f4', text: '#222', pirelli: 'C2', window: [110, 135], deltaMs: 400 * 2,
-         deg: { bassa: 25, media: 50, alta: 200 },   life: { bassa: 45, media: 38, alta: 27 } }
+         deg: TU.deg.H,   life: { bassa: 45, media: 38, alta: 27 } }
   },
   order: ['S', 'M', 'H'],  // Inter e Full Wet non sono implementate: il progetto non ha la pioggia
 
@@ -131,10 +132,10 @@ const CFG = window.APEX_TYRES = {
 
   /* ------------------------------ aderenza ------------------------------ */
   grip: {
-    coldAt32: 0.12,   // perdita di aderenza con Tg 32 °C sotto la finestra
+    coldAt32: TU.coldAt32,   // perdita di aderenza con Tg 32 °C sotto la finestra
     hotAt20: 0.10,    // perdita con Tg 20 °C sopra la finestra
-    grainMax: 0.09,   // perdita massima per graining
-    blistMax: 0.22,   // perdita massima per blistering
+    grainMax: TU.grainMax,   // perdita massima per graining
+    blistMax: TU.blistMax,   // perdita massima per blistering
     punctureMul: 0.5, // gomma forata
     burstMul: 0.55,   // gomma scoppiata: si somma alla foratura (aderenza finale ~0,27 del normale)
     min: 0.40
@@ -158,7 +159,7 @@ const CFG = window.APEX_TYRES = {
   /* ------------------------------ avvisi ------------------------------ */
   alerts: {
     wearWarn: 60, wearHigh: 78, wearPit: 85,   // % di usura (massima fra le 4 gomme)
-    gripWarn: 0.93, gripBad: 0.84,
+    gripWarn: TU.gripWarn, gripBad: TU.gripBad,
     hotSecs: 1.5, coldSecs: 6, degMult: 1.8,
     damageWarn: 0.12, damageCrit: 0.30,        // danno (0..1): ~106 % e ~115 % di usura
     wheelHotAbove: 3, wheelHotSecs: 2.5,       // una singola gomma oltre la finestra (+°C) per questi secondi: avviso per ruota

@@ -432,3 +432,9 @@ Released under the MIT license.
 **Zoom della gara (v033).** `ZOOMS` in game.js: sei livelli (`cam.zoom` da -3 a +2, 0 = vista di sempre), in Settings > Video, nel menu di pausa e con i tasti + e -. Ai livelli larghi si vede fino a 2,8 volte l'area normale, ma (v034) la scena si calcola con meno pixel per unità (`zoomRes()` in game.js, `RS`/`uS` in env.js): il numero di pixel, e quindi il costo, resta quello della vista normale.
 
 **Fluidità (v035).** I due fogli 2D della scena (`gC`, `bC` in env.js) hanno la misura dello zoom più largo e, se una scena ne chiede di più, tornano poi alla loro misura. `cam.zoom` vale 0 finché la fisica non fa il primo passo: `drawWorldEnv` lo sistema prima di disegnare (sugli schermi a 120 Hz i fogli diventavano 4096×4096 per tutta la gara). La qualità scende da sola in base alla durata media dei fotogrammi (in fondo a `E.render`).
+
+**Comandi, scia e gomme (v036).** Tutti i valori, con l'origine di ognuno, stanno in `tuning.js`.
+- Zone di tocco invisibili (`#zones`, `layoutZones()` in game.js): sterzo a sinistra, freno e acceleratore a destra, sotto a tutti gli altri comandi. I pulsanti disegnati non cambiano.
+- Sterzo: `steerF()` / `steerCurve()`; la manopola sta sotto il dito, la resistenza agisce solo sulla sterzata.
+- Scia e aria sporca: `updateSlip()` (30 volte al secondo, tutte le auto) → `c.slipCut` riduce la resistenza dell'aria in `stepCar`, `c.dfCut` riduce il carico in curva e in frenata.
+- Gomme: degrado ricavato dai parametri di github.com/TUMFTM/race-simulation (gare 2017-2019).
