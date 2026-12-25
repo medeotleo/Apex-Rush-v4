@@ -12,7 +12,7 @@ const E = window.Env = { S: 1.5, K: 0.8, LEAN: 0.0011, scenes: {}, ready: false,
 const S = E.S, K = E.K;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, t) => a + (b - a) * t;
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem('apex.env.' + k); localStorage.setItem('apex.env.' + k, v); } catch (e) { return null; } };
-let cv = null, gl = null, P = {}, T = {}, F = {}, A = null, cur = null, lw = 0, lh = 0, vKey = '', gC, bC, gX, bX, men = [], V = null, Q = 2, slow = 0, lastT = 0, RS = S;      // RS: pixel per unità di questo fotogramma. Con la vista allargata scende insieme allo zoom: stesso numero di pixel da calcolare, grandi uguale sullo schermo
+let cv = null, gl = null, P = {}, T = {}, F = {}, A = null, cur = null, lw = 0, lh = 0, vKey = '', gC, bC, gX, bX, men = [], V = null, Q = 2, avg = 16, since = 0, was = 0, lastT = 0, RS = S;      // RS: pixel per unità di questo fotogramma. Con la vista allargata scende insieme allo zoom: stesso numero di pixel da calcolare, grandi uguale sullo schermo
 
 /* ------------------------------ sole ------------------------------ */
 // posizione vera del sole a Monza (45,62° N, 9,28° E) il 6 settembre, giorno del GP 2026. L'altezza "di scena" è compressa: al tramonto le ombre sarebbero lunghe oltre 130 m
@@ -212,9 +212,11 @@ E.load = o => {                                                        // chiama
 E.begin = v => {                                                       // v: { cam, z, rot, sx, sy, W, H, dpr, t } → contesti 2D di terreno (G) e corpi (B), già in coordinate di mondo
   // la grandezza dei livelli non segue lo zoom (cambia a ogni fotogramma con la velocità: rifarli ogni volta costava gran parte degli fps): si riservano una volta per lo zoom più largo (zMin)
   // e si disegna solo il rettangolo che si vede (vw × vh)
-  RS = S * (v.res || 1);
+  RS = S * (v.res || 1) * (Q < 0 ? 0.8 : 1);
   const half = z => (v.rot ? [Math.hypot(v.W, v.H) / 2 / z, Math.hypot(v.W, v.H) / 2 / z] : [v.W / 2 / z, v.H / 2 / z]), px = q => Math.min(4096, Math.ceil(q * RS) * 2 + 16), a16 = q => Math.ceil(q / 16) * 16, [hw, hh] = half(v.z), w = px(hw), h = px(hh), big = half(Math.min(v.z, v.zMin || v.z));
-  const key = v.W + 'x' + v.H + 'x' + (v.zMin || 0).toFixed(3) + 'x' + RS; if (key !== vKey || w > lw || h > lh) { const nw = a16(px(big[0])), nh = a16(px(big[1])); if (key !== vKey) { lw = nw; lh = nh; } else { lw = Math.max(lw, nw); lh = Math.max(lh, nh); } vKey = key; gC.width = bC.width = lw; gC.height = bC.height = lh; }
+  // misura fissa per lo zoom più largo; se una scena ne chiede di più cresce solo finché serve, poi torna alla sua misura
+  const key = v.W + 'x' + v.H + 'x' + (v.zMin || 0).toFixed(3) + 'x' + RS, nw = a16(px(big[0])), nh = a16(px(big[1])), fits = w <= nw && h <= nh, tw = fits ? nw : Math.max(nw, a16(w)), th = fits ? nh : Math.max(nh, a16(h));
+  if (key !== vKey || w > lw || h > lh || (fits && (lw > nw || lh > nh))) { vKey = key; lw = tw; lh = th; gC.width = bC.width = lw; gC.height = bC.height = lh; }
   const cx = Math.round(v.cam.x * RS) / RS, cy = Math.round(v.cam.y * RS) / RS; V = Object.assign({}, v, { dpr: Math.min(v.dpr, Q > 1 ? 3 : Q > 0 ? 2 : 1.5), cx, cy, hw: Math.min(w, lw) / 2 / RS, hh: Math.min(h, lh) / 2 / RS, L: lightNow() }); men.length = 0;
   for (const c of [gX, bX]) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, lw, lh); c.setTransform(RS, 0, 0, RS, lw / 2 - cx * RS, lh / 2 - cy * RS); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; }
   return { G: gX, B: bX, V };
@@ -278,8 +280,14 @@ E.render = dyn => {                                                     // dyn: 
   const CR = E.carPass ? E.carPass(V, L, H, M, G, { l2: T.l2, pl: [snapx, snapy, PW, PH], s: RS, dyn: T.dyn }) : null; attr(0, [], 0, 0, 0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, dw, dh);
   { const u = use('final'); camU(u); bindT(u.uC, 0, C.t[0]); bindT(u.uBl, 1, b2.t[0]); bindT(u.uCr, 2, CR ? CR.t[0] : T.no); gl.uniform1f(u.uHas, CR ? 1 : 0); gl.uniform2f(u.uScr, V.W, V.H); gl.uniform2f(u.uOff, (V.cam.x - cx) * RS, (V.cam.y - cy) * RS); gl.uniform2f(u.uShk, V.sx, V.sy); gl.uniform3f(u.uView, V.z, V.rot || 0, V.dpr); gl.uniform2fv(u.uDir, L.dir); gl.uniform3fv(u.uSun, L.sun); gl.uniform1f(u.uLow, L.low); gl.uniform1f(u.uAir, LAY.air); gl.uniform1f(u.uNight, L.night); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-  // se il telefono fatica si alleggerisce da sola: ombre meno morbide e meno pixel dello schermo da riempire (3× → 2× → 1,5×; i pixel della scena restano gli stessi)
-  const now = performance.now(), dt = now - lastT; lastT = now; if (!E.warming && dt > 4 && dt < 200) { slow = slow * 0.97 + (dt > 20.5 ? 1 : 0) * 0.03; if (slow > 0.55 && Q > 0) { Q--; slow = 0; } }
+  // se il dispositivo fatica si alleggerisce da sola, un gradino ogni secondo e mezzo: ombre meno morbide, meno pixel dello schermo da riempire (3× → 2× → 1,5×), infine scena un po' più grossa.
+  // conta la durata media dei fotogrammi (sotto i 55 al secondo). Se arrivati in fondo non è servito a nulla (schermo bloccato a 30, risparmio energetico) si torna alla qualità piena
+  const now = performance.now(), dt = now - lastT; lastT = now;
+  if (!E.warming && dt > 4 && dt < 200 && was >= 0) {
+    avg += (dt - avg) * 0.03; since++;
+    if (since > 90 && Q > -1 && avg > 18.2) { if (Q === 2) was = avg; Q--; since = 0; }
+    else if (since > 150 && Q === -1) { if (was && avg > was * 0.92) Q = 2; was = -1; }
+  }
 };
 E.deckZ = c => (cur && cur.roadZ && cur.o.TR.br[c.idx] !== 1 ? cur.roadZ[c.idx] || 0 : 0);
 // prima del via: giro completo della pista dietro alla schermata di caricamento, così mappa, livelli e programmi sono già tutti nella memoria della scheda grafica

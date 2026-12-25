@@ -3763,6 +3763,7 @@ function carTile(c) {
   if (!t) return; const keep = ctx; ctx = t; try { drawCar(c); } finally { ctx = keep; }
 }
 function drawWorldEnv() {
+  if (!(cam.zoom > 0)) cam.zoom = baseZoom() * (G.cine ? G.cine.camZoom : 1);                   // appena partiti lo zoom vale 0 finché la fisica non fa il primo passo: mai disegnare così (area infinita)
   const z = cam.zoom, main = ctx, fk = FXS.on ? FXS.cam / 100 : 0, sh = (G.shake * FXS.hit / 100 + G.rumble) * fk, sx = (Math.random() - 0.5) * sh, sy = (Math.random() - 0.5) * (sh + G.rumble * 0.3 * fk);
   const { G: g, B: b, V } = Env.begin({ cam, z, zMin: baseZoom() * 0.69, res: zoomRes(), rot: cam.rot, sx, sy, W, H, dpr: Math.min(window.devicePixelRatio || 1, 3), t: G.t || performance.now() / 1000, hot: G.player && G.state !== 'menu' ? G.player : null });
   const hw = V.hw, hh = V.hh, x0 = V.cx - hw, x1 = V.cx + hw, y0 = V.cy - hh, y1 = V.cy + hh, inView = c => Math.abs(c.x - V.cx) < hw + 40 && Math.abs(c.y - V.cy) < hh + 40;

@@ -2,7 +2,7 @@
    File del gioco (html/js/css): prima la rete (così gli aggiornamenti arrivano subito), se manca la rete o è lenta si usa la copia salvata.
    Immagini, font e audio: prima la copia salvata. La voce della radio (17 MB) si salva la prima volta che viene richiesta, in una cache a parte (MEDIA) che gli aggiornamenti non cancellano.
    I salvataggi NON passano di qui: stanno in localStorage (chiavi apex.*). Per forzare un aggiornamento dei file in cache cambia VERSION. */
-const VERSION = 'apex-v58';
+const VERSION = 'apex-v59';
 const MEDIA = 'apex-media-1';                           // audio pesante (voce radio 17 MB, motori, musica): sopravvive agli aggiornamenti, così non si riscarica ogni volta
 const BIG = /\/assets\/audio\/.*\.(wav|mp3|json)$/i;
 const CORE = [
