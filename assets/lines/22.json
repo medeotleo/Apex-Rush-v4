@@ -1,0 +1,7 @@
+{
+ "id": 22,
+ "gp": "Las Vegas GP",
+ "circuit": "Las Vegas Street Circuit",
+ "source": "auto",
+ "note": "Nessuna linea affidabile per questo circuito: i giri veloci OpenF1 non combaciano con la pista del gioco (geometria troppo diversa) e non ci sono altri dati aperti. Il gioco calcola la linea dalla geometria (larga in ingresso, vicino all'interno alla corda, larga in uscita). Per usare una linea tua aggiungi qui n e u come negli altri file."
+}

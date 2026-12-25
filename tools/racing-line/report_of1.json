@@ -1,0 +1,993 @@
+[
+ {
+  "id": 1,
+  "gp": "Australian GP",
+  "circuit": "Albert Park Circuit",
+  "year": 2026,
+  "session_key": 11230,
+  "laps": [
+   {
+    "drv": 63,
+    "dur": 78.518,
+    "Lt": 5252.5,
+    "corr": 0.396,
+    "rev": false,
+    "mirror": true,
+    "rms": 5.68
+   },
+   {
+    "drv": 12,
+    "dur": 78.811,
+    "Lt": 5248.4,
+    "corr": 0.84,
+    "rev": false,
+    "mirror": true,
+    "rms": 5.65
+   },
+   {
+    "drv": 6,
+    "dur": 79.303,
+    "Lt": 5257.3,
+    "corr": 0.73,
+    "rev": false,
+    "mirror": true,
+    "rms": 5.67
+   }
+  ],
+  "len_game": 5303.0,
+  "bad_frac": 0.1442,
+  "spread_med_m": 0.04,
+  "spread_p90_m": 0.11,
+  "umean": -0.159,
+  "out_of_track_frac": 0.123
+ },
+ {
+  "id": 2,
+  "gp": "China GP",
+  "circuit": "Shanghai International Circuit",
+  "year": 2026,
+  "session_key": 11241,
+  "laps": [
+   {
+    "drv": 12,
+    "dur": 92.064,
+    "Lt": 5466.5,
+    "corr": 0.781,
+    "rev": false,
+    "mirror": true,
+    "rms": 2.77
+   },
+   {
+    "drv": 63,
+    "dur": 92.286,
+    "Lt": 5430.9,
+    "corr": 0.98,
+    "rev": false,
+    "mirror": true,
+    "rms": 2.67
+   },
+   {
+    "drv": 44,
+    "dur": 92.415,
+    "Lt": 5430.3,
+    "corr": 0.981,
+    "rev": false,
+    "mirror": true,
+    "rms": 2.7
+   }
+  ],
+  "len_game": 5450.6,
+  "bad_frac": 0.0275,
+  "spread_med_m": 0.07,
+  "spread_p90_m": 0.19,
+  "umean": -0.036,
+  "out_of_track_frac": 0.0142
+ },
+ {
+  "id": 3,
+  "gp": "Japan GP",
+  "circuit": "Suzuka International Racing Course",
+  "year": 2026,
+  "session_key": 11249,
+  "laps": [
+   {
+    "drv": 12,
+    "dur": 88.778,
+    "Lt": 5768.4,
+    "corr": 0.964,
+    "rev": false,
+    "mirror": true,
+    "rms": 2.57
+   },
+   {
+    "drv": 63,
+    "dur": 89.076,
+    "Lt": 5771.8,
+    "corr": 0.956,
+    "rev": false,
+    "mirror": true,
+    "rms": 2.55
+   },
+   {
+    "drv": 81,
+    "dur": 89.132,
+    "Lt": 5780.5,
+    "corr": 0.926,
+    "rev": false,
+    "mirror": true,
+    "rms": 2.64
+   }
+  ],
+  "len_game": 5806.6,
+  "bad_frac": 0.0078,
+  "spread_med_m": 0.06,
+  "spread_p90_m": 0.16,
+  "umean": -0.015,
+  "out_of_track_frac": 0.0
+ },
+ {
+  "id": 4,
+  "gp": "Bahrain GP",
+  "circuit": "Bahrain International Circuit",
+  "year": 2025,
+  "session_key": 10010,
+  "laps": [
+   {
+    "drv": 81,
+    "dur": 89.841,
+    "Lt": 5335.4,
+    "corr": 0.902,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.98
+   },
+   {
+    "drv": 63,
+    "dur": 90.009,
+    "Lt": 5335.8,
+    "corr": 0.902,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.97
+   },
+   {
+    "drv": 16,
+    "dur": 90.175,
+    "Lt": 5337.7,
+    "corr": 0.901,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.95
+   }
+  ],
+  "len_game": 5411.7,
+  "bad_frac": 0.0351,
+  "spread_med_m": 0.02,
+  "spread_p90_m": 0.05,
+  "umean": -0.089,
+  "out_of_track_frac": 0.064
+ },
+ {
+  "id": 5,
+  "gp": "Saudi Arabian GP",
+  "circuit": "Jeddah Corniche Circuit",
+  "year": 2025,
+  "session_key": 10018,
+  "laps": [
+   {
+    "drv": 1,
+    "dur": 87.294,
+    "Lt": 6116.8,
+    "corr": 0.912,
+    "rev": false,
+    "mirror": true,
+    "rms": 5.84
+   },
+   {
+    "drv": 81,
+    "dur": 87.304,
+    "Lt": 6104.0,
+    "corr": 0.963,
+    "rev": false,
+    "mirror": true,
+    "rms": 5.74
+   },
+   {
+    "drv": 63,
+    "dur": 87.407,
+    "Lt": 6104.9,
+    "corr": 0.965,
+    "rev": false,
+    "mirror": true,
+    "rms": 5.76
+   }
+  ],
+  "len_game": 6173.9,
+  "bad_frac": 0.0955,
+  "spread_med_m": 0.04,
+  "spread_p90_m": 0.15,
+  "umean": -0.092,
+  "out_of_track_frac": 0.1274
+ },
+ {
+  "id": 6,
+  "gp": "Miami GP",
+  "circuit": "Miami International Autodrome",
+  "year": 2026,
+  "session_key": 11276,
+  "laps": [
+   {
+    "drv": 12,
+    "dur": 87.798,
+    "Lt": 5338.6,
+    "corr": 0.935,
+    "rev": false,
+    "mirror": true,
+    "rms": 6.76
+   },
+   {
+    "drv": 3,
+    "dur": 87.964,
+    "Lt": 5339.2,
+    "corr": 0.934,
+    "rev": false,
+    "mirror": true,
+    "rms": 6.78
+   },
+   {
+    "drv": 16,
+    "dur": 88.143,
+    "Lt": 5343.1,
+    "corr": 0.926,
+    "rev": false,
+    "mirror": true,
+    "rms": 6.76
+   }
+  ],
+  "len_game": 5409.6,
+  "bad_frac": 0.2717,
+  "spread_med_m": 0.02,
+  "spread_p90_m": 0.07,
+  "umean": 0.298,
+  "out_of_track_frac": 0.2827
+ },
+ {
+  "id": 7,
+  "gp": "Canada GP",
+  "circuit": "Circuit Gilles-Villeneuve",
+  "year": 2026,
+  "session_key": 11287,
+  "laps": [
+   {
+    "drv": 63,
+    "dur": 72.578,
+    "Lt": 4306.4,
+    "corr": 0.952,
+    "rev": false,
+    "mirror": true,
+    "rms": 3.64
+   },
+   {
+    "drv": 12,
+    "dur": 72.646,
+    "Lt": 4305.9,
+    "corr": 0.949,
+    "rev": false,
+    "mirror": true,
+    "rms": 3.65
+   }
+  ],
+  "len_game": 4360.6,
+  "bad_frac": 0.0252,
+  "spread_med_m": 0.02,
+  "spread_p90_m": 0.07,
+  "umean": -0.051,
+  "out_of_track_frac": 0.0796
+ },
+ {
+  "id": 8,
+  "gp": "Monaco GP",
+  "circuit": "Circuit de Monaco",
+  "year": 2026,
+  "session_key": 11295,
+  "laps": [
+   {
+    "drv": 12,
+    "dur": 72.051,
+    "Lt": 3254.7,
+    "corr": 0.882,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.2
+   },
+   {
+    "drv": 3,
+    "dur": 72.094,
+    "Lt": 3252.5,
+    "corr": 0.883,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.16
+   },
+   {
+    "drv": 44,
+    "dur": 72.279,
+    "Lt": 3253.6,
+    "corr": 0.891,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.13
+   }
+  ],
+  "len_game": 3335.8,
+  "bad_frac": 0.1199,
+  "spread_med_m": 0.03,
+  "spread_p90_m": 0.11,
+  "umean": -0.062,
+  "out_of_track_frac": 0.1172
+ },
+ {
+  "id": 9,
+  "gp": "Spain GP (Barcelona)",
+  "circuit": "Circuit de Barcelona-Catalunya",
+  "year": 2026,
+  "session_key": 11303,
+  "laps": [
+   {
+    "drv": 63,
+    "dur": 74.679,
+    "Lt": 4611.5,
+    "corr": 0.96,
+    "rev": false,
+    "mirror": true,
+    "rms": 3.96
+   },
+   {
+    "drv": 44,
+    "dur": 74.743,
+    "Lt": 4618.1,
+    "corr": 0.903,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.0
+   },
+   {
+    "drv": 12,
+    "dur": 74.998,
+    "Lt": 4621.0,
+    "corr": 0.44,
+    "rev": false,
+    "mirror": true,
+    "rms": 3.99
+   }
+  ],
+  "len_game": 4654.9,
+  "bad_frac": 0.058,
+  "spread_med_m": 0.03,
+  "spread_p90_m": 0.11,
+  "umean": 0.06,
+  "out_of_track_frac": 0.0479
+ },
+ {
+  "id": 10,
+  "gp": "Austrian GP",
+  "circuit": "Red Bull Ring",
+  "year": 2026,
+  "session_key": 11311,
+  "laps": [
+   {
+    "drv": 63,
+    "dur": 66.113,
+    "Lt": 4289.7,
+    "corr": 0.936,
+    "rev": false,
+    "mirror": true,
+    "rms": 3.04
+   },
+   {
+    "drv": 16,
+    "dur": 66.349,
+    "Lt": 4289.0,
+    "corr": 0.93,
+    "rev": false,
+    "mirror": true,
+    "rms": 3.1
+   }
+  ],
+  "len_game": 4317.8,
+  "bad_frac": 0.0,
+  "spread_med_m": 0.05,
+  "spread_p90_m": 0.14,
+  "umean": -0.134,
+  "out_of_track_frac": 0.0024
+ },
+ {
+  "id": 11,
+  "gp": "British GP",
+  "circuit": "Silverstone Circuit",
+  "year": 2026,
+  "session_key": 11322,
+  "laps": [
+   {
+    "drv": 12,
+    "dur": 88.111,
+    "Lt": 5825.9,
+    "corr": 0.939,
+    "rev": false,
+    "mirror": true,
+    "rms": 5.34
+   },
+   {
+    "drv": 16,
+    "dur": 88.286,
+    "Lt": 5825.5,
+    "corr": 0.939,
+    "rev": false,
+    "mirror": true,
+    "rms": 5.36
+   },
+   {
+    "drv": 44,
+    "dur": 88.458,
+    "Lt": 5831.9,
+    "corr": 0.928,
+    "rev": false,
+    "mirror": true,
+    "rms": 5.33
+   }
+  ],
+  "len_game": 5890.9,
+  "bad_frac": 0.1324,
+  "spread_med_m": 0.04,
+  "spread_p90_m": 0.11,
+  "umean": -0.166,
+  "out_of_track_frac": 0.1196
+ },
+ {
+  "id": 12,
+  "gp": "Belgian GP",
+  "circuit": "Circuit de Spa-Francorchamps",
+  "year": 2026,
+  "session_key": 11330,
+  "laps": [
+   {
+    "drv": 12,
+    "dur": 104.361,
+    "Lt": 6950.9,
+    "corr": 0.967,
+    "rev": false,
+    "mirror": true,
+    "rms": 2.94
+   },
+   {
+    "drv": 3,
+    "dur": 104.678,
+    "Lt": 6944.5,
+    "corr": 0.973,
+    "rev": false,
+    "mirror": true,
+    "rms": 2.89
+   },
+   {
+    "drv": 1,
+    "dur": 104.801,
+    "Lt": 6944.8,
+    "corr": 0.973,
+    "rev": false,
+    "mirror": true,
+    "rms": 2.89
+   }
+  ],
+  "len_game": 7003.9,
+  "bad_frac": 0.0,
+  "spread_med_m": 0.05,
+  "spread_p90_m": 0.13,
+  "umean": 0.021,
+  "out_of_track_frac": 0.0068
+ },
+ {
+  "id": 13,
+  "gp": "Hungarian GP",
+  "circuit": "Hungaroring",
+  "year": 2026,
+  "session_key": 11338,
+  "laps": [
+   {
+    "drv": 1,
+    "dur": 77.207,
+    "Lt": 4325.2,
+    "corr": 0.944,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.11
+   },
+   {
+    "drv": 44,
+    "dur": 77.219,
+    "Lt": 4324.9,
+    "corr": 0.945,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.07
+   },
+   {
+    "drv": 16,
+    "dur": 77.445,
+    "Lt": 4324.7,
+    "corr": 0.944,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.09
+   }
+  ],
+  "len_game": 4380.7,
+  "bad_frac": 0.04,
+  "spread_med_m": 0.02,
+  "spread_p90_m": 0.06,
+  "umean": -0.117,
+  "out_of_track_frac": 0.0649
+ },
+ {
+  "id": 14,
+  "gp": "Dutch GP",
+  "circuit": "Circuit Zandvoort",
+  "year": 2026,
+  "session_key": 11349,
+  "laps": [
+   {
+    "drv": 1,
+    "dur": 71.163,
+    "Lt": 4209.8,
+    "corr": 0.972,
+    "rev": false,
+    "mirror": true,
+    "rms": 3.4
+   },
+   {
+    "drv": 63,
+    "dur": 71.265,
+    "Lt": 4209.7,
+    "corr": 0.969,
+    "rev": false,
+    "mirror": true,
+    "rms": 3.46
+   },
+   {
+    "drv": 12,
+    "dur": 71.296,
+    "Lt": 4211.7,
+    "corr": 0.971,
+    "rev": false,
+    "mirror": true,
+    "rms": 3.43
+   }
+  ],
+  "len_game": 4251.6,
+  "bad_frac": 0.0094,
+  "spread_med_m": 0.03,
+  "spread_p90_m": 0.09,
+  "umean": 0.101,
+  "out_of_track_frac": 0.0171
+ },
+ {
+  "id": 15,
+  "gp": "Italian GP",
+  "circuit": "Autodromo Nazionale Monza",
+  "year": 2026,
+  "session_key": 11357,
+  "laps": [
+   {
+    "drv": 10,
+    "dur": 81.786,
+    "Lt": 5757.4,
+    "corr": 0.938,
+    "rev": false,
+    "mirror": true,
+    "rms": 3.37
+   },
+   {
+    "drv": 63,
+    "dur": 81.846,
+    "Lt": 5756.9,
+    "corr": 0.937,
+    "rev": false,
+    "mirror": true,
+    "rms": 3.37
+   },
+   {
+    "drv": 12,
+    "dur": 81.882,
+    "Lt": 5757.5,
+    "corr": 0.943,
+    "rev": false,
+    "mirror": true,
+    "rms": 3.38
+   }
+  ],
+  "len_game": 5793.0,
+  "bad_frac": 0.0,
+  "spread_med_m": 0.04,
+  "spread_p90_m": 0.12,
+  "umean": -0.103,
+  "out_of_track_frac": 0.0
+ },
+ {
+  "id": 16,
+  "gp": "Spain GP (Madrid)",
+  "circuit": "Circuito de Madring",
+  "year": 2026,
+  "session_key": 11365,
+  "laps": [
+   {
+    "drv": 1,
+    "dur": 91.824,
+    "Lt": 5332.9,
+    "corr": 0.914,
+    "rev": false,
+    "mirror": true,
+    "rms": 3.7
+   },
+   {
+    "drv": 12,
+    "dur": 91.835,
+    "Lt": 5329.1,
+    "corr": 0.919,
+    "rev": false,
+    "mirror": true,
+    "rms": 3.71
+   },
+   {
+    "drv": 3,
+    "dur": 91.964,
+    "Lt": 5329.5,
+    "corr": 0.919,
+    "rev": false,
+    "mirror": true,
+    "rms": 3.69
+   }
+  ],
+  "len_game": 5473.4,
+  "bad_frac": 0.0658,
+  "spread_med_m": 0.03,
+  "spread_p90_m": 0.07,
+  "umean": 0.064,
+  "out_of_track_frac": 0.0522
+ },
+ {
+  "id": 17,
+  "gp": "Azerbaijan GP",
+  "circuit": "Baku City Circuit",
+  "year": 2026,
+  "session_key": 11373,
+  "laps": [
+   {
+    "drv": 63,
+    "dur": 102.526,
+    "Lt": 5969.4,
+    "corr": 0.814,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.46
+   },
+   {
+    "drv": 16,
+    "dur": 103.363,
+    "Lt": 5947.3,
+    "corr": 0.915,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.47
+   },
+   {
+    "drv": 81,
+    "dur": 103.364,
+    "Lt": 5946.2,
+    "corr": 0.918,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.44
+   }
+  ],
+  "len_game": 6000.9,
+  "bad_frac": 0.1533,
+  "spread_med_m": 0.05,
+  "spread_p90_m": 0.16,
+  "umean": -0.053,
+  "out_of_track_frac": 0.1719
+ },
+ {
+  "id": 18,
+  "gp": "Singapore GP",
+  "circuit": "Marina Bay Street Circuit",
+  "year": 2026,
+  "session_key": 11384,
+  "laps": [
+   {
+    "drv": 3,
+    "dur": 91.373,
+    "Lt": 4854.0,
+    "corr": 0.887,
+    "rev": false,
+    "mirror": true,
+    "rms": 6.67
+   },
+   {
+    "drv": 16,
+    "dur": 91.427,
+    "Lt": 4854.2,
+    "corr": 0.887,
+    "rev": false,
+    "mirror": true,
+    "rms": 6.66
+   },
+   {
+    "drv": 44,
+    "dur": 91.496,
+    "Lt": 4854.0,
+    "corr": 0.889,
+    "rev": false,
+    "mirror": true,
+    "rms": 6.67
+   }
+  ],
+  "len_game": 4939.3,
+  "bad_frac": 0.2955,
+  "spread_med_m": 0.02,
+  "spread_p90_m": 0.06,
+  "umean": -0.347,
+  "out_of_track_frac": 0.2598
+ },
+ {
+  "id": 19,
+  "gp": "United States GP",
+  "circuit": "Circuit of the Americas",
+  "year": 2026,
+  "session_key": 11392,
+  "laps": [
+   {
+    "drv": 12,
+    "dur": 94.035,
+    "Lt": 5419.2,
+    "corr": 0.912,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.42
+   },
+   {
+    "drv": 16,
+    "dur": 94.198,
+    "Lt": 5417.5,
+    "corr": 0.912,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.42
+   },
+   {
+    "drv": 3,
+    "dur": 94.214,
+    "Lt": 5420.0,
+    "corr": 0.913,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.41
+   }
+  ],
+  "len_game": 5512.3,
+  "bad_frac": 0.0336,
+  "spread_med_m": 0.03,
+  "spread_p90_m": 0.08,
+  "umean": 0.101,
+  "out_of_track_frac": 0.0278
+ },
+ {
+  "id": 20,
+  "gp": "Mexico GP",
+  "circuit": "Autódromo Hermanos Rodríguez",
+  "year": 2026,
+  "session_key": 11400,
+  "laps": [
+   {
+    "drv": 44,
+    "dur": 76.514,
+    "Lt": 4242.3,
+    "corr": 0.897,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.16
+   },
+   {
+    "drv": 63,
+    "dur": 76.523,
+    "Lt": 4237.7,
+    "corr": 0.914,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.19
+   },
+   {
+    "drv": 16,
+    "dur": 76.633,
+    "Lt": 4240.0,
+    "corr": 0.912,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.18
+   }
+  ],
+  "len_game": 4303.5,
+  "bad_frac": 0.0,
+  "spread_med_m": 0.02,
+  "spread_p90_m": 0.07,
+  "umean": -0.071,
+  "out_of_track_frac": 0.0215
+ },
+ {
+  "id": 21,
+  "gp": "Brazil GP",
+  "circuit": "Autódromo José Carlos Pace - Interlagos",
+  "year": 2026,
+  "session_key": 11408,
+  "laps": [
+   {
+    "drv": 63,
+    "dur": 86.745,
+    "Lt": 4226.8,
+    "corr": 0.959,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.37
+   },
+   {
+    "drv": 30,
+    "dur": 87.049,
+    "Lt": 4227.3,
+    "corr": 0.96,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.4
+   },
+   {
+    "drv": 6,
+    "dur": 87.218,
+    "Lt": 4226.5,
+    "corr": 0.959,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.38
+   }
+  ],
+  "len_game": 4308.7,
+  "bad_frac": 0.0232,
+  "spread_med_m": 0.03,
+  "spread_p90_m": 0.08,
+  "umean": 0.105,
+  "out_of_track_frac": 0.0703
+ },
+ {
+  "id": 22,
+  "gp": "Las Vegas GP",
+  "circuit": "Las Vegas Street Circuit",
+  "year": 2026,
+  "session_key": 11416,
+  "laps": [
+   {
+    "drv": 12,
+    "dur": 93.893,
+    "Lt": 6158.7,
+    "corr": 0.865,
+    "rev": false,
+    "mirror": true,
+    "rms": 14.73
+   },
+   {
+    "drv": 3,
+    "dur": 94.151,
+    "Lt": 6149.0,
+    "corr": 0.898,
+    "rev": false,
+    "mirror": true,
+    "rms": 14.74
+   },
+   {
+    "drv": 63,
+    "dur": 94.224,
+    "Lt": 6153.1,
+    "corr": 0.892,
+    "rev": false,
+    "mirror": true,
+    "rms": 14.74
+   }
+  ],
+  "len_game": 6201.0,
+  "bad_frac": 0.5831,
+  "spread_med_m": 0.02,
+  "spread_p90_m": 0.08,
+  "umean": 0.753,
+  "out_of_track_frac": 0.605,
+  "source": "scartato"
+ },
+ {
+  "id": 23,
+  "gp": "Qatar GP",
+  "circuit": "Losail International Circuit",
+  "year": 2026,
+  "session_key": 11424,
+  "laps": [
+   {
+    "drv": 63,
+    "dur": 81.695,
+    "Lt": 5393.1,
+    "corr": 0.937,
+    "rev": false,
+    "mirror": true,
+    "rms": 6.46
+   },
+   {
+    "drv": 12,
+    "dur": 81.823,
+    "Lt": 5386.4,
+    "corr": 0.975,
+    "rev": false,
+    "mirror": true,
+    "rms": 6.42
+   },
+   {
+    "drv": 1,
+    "dur": 82.175,
+    "Lt": 5386.8,
+    "corr": 0.976,
+    "rev": false,
+    "mirror": true,
+    "rms": 6.41
+   }
+  ],
+  "len_game": 5379.9,
+  "bad_frac": 0.1766,
+  "spread_med_m": 0.05,
+  "spread_p90_m": 0.18,
+  "umean": 0.056,
+  "out_of_track_frac": 0.1826
+ },
+ {
+  "id": 24,
+  "gp": "Abu Dhabi GP",
+  "circuit": "Yas Marina Circuit",
+  "year": 2026,
+  "session_key": 11432,
+  "laps": [
+   {
+    "drv": 6,
+    "dur": 83.956,
+    "Lt": 5233.0,
+    "corr": 0.912,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.31
+   },
+   {
+    "drv": 12,
+    "dur": 84.073,
+    "Lt": 5220.7,
+    "corr": 0.933,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.52
+   },
+   {
+    "drv": 63,
+    "dur": 84.16,
+    "Lt": 5225.7,
+    "corr": 0.943,
+    "rev": false,
+    "mirror": true,
+    "rms": 4.29
+   }
+  ],
+  "len_game": 5280.6,
+  "bad_frac": 0.0559,
+  "spread_med_m": 0.05,
+  "spread_p90_m": 0.15,
+  "umean": 0.122,
+  "out_of_track_frac": 0.042
+ }
+]
